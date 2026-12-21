@@ -63,6 +63,8 @@ if uploaded_file:
 
 
     data = pd.read_csv(uploaded_file)
+    
+    st.write(data.columns)
 
 
     st.subheader("Dataset Preview")
@@ -144,9 +146,16 @@ if uploaded_file:
     st.subheader("Sales Charts")
 
 
-    product_sales_chart(data)
+    if product_sales_chart(data):
+        st.image(
+        "charts/product_sales.png"
+    )
 
-    monthly_sales_chart(data)
+
+if monthly_sales_chart(data):
+    st.image(
+        "charts/monthly_sales.png"
+    )
 
 
 
