@@ -1,0 +1,11 @@
+venv/
+
+.env
+
+__pycache__/
+
+*.pyc
+
+charts/*.png
+
+AI_Business_Report.pdf
