@@ -20,7 +20,7 @@ def total_sales(data):
     column = get_numeric_column(data)
 
     if column is None:
-        return "No numeric column found"
+        return {}
 
     return data[column].sum()
 
@@ -31,7 +31,7 @@ def average_sales(data):
     column = get_numeric_column(data)
 
     if column is None:
-        return "No numeric column found"
+        return {}
 
     return data[column].mean()
 
@@ -42,7 +42,7 @@ def best_selling_product(data):
     numeric_column = get_numeric_column(data)
 
     if numeric_column is None:
-        return "No numeric column found"
+        return {}
 
     text_columns = data.select_dtypes(
         include="object"
@@ -68,8 +68,7 @@ def monthly_sales(data):
     numeric_column = get_numeric_column(data)
 
     if numeric_column is None:
-        return "No numeric column found"
-
+        return {}
 
     # Check date column
     date_columns = data.select_dtypes(
@@ -101,8 +100,7 @@ def monthly_sales(data):
         return data.groupby("Month")[numeric_column].sum()
 
 
-    return "No month/date column found"
-
+    return {}
 
 
 # Missing values

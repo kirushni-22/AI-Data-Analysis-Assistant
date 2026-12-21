@@ -23,40 +23,77 @@ def get_numeric_column(data):
 
 def product_sales_chart(data):
 
-    numeric_column = get_numeric_column(data)
+    numeric_column = "Amount"
+
+    if numeric_column not in data.columns:
+        numeric_column = get_numeric_column(data)
+
 
     if numeric_column is None:
         return False
 
 
-    text_columns = data.select_dtypes(
-        include="object"
-    ).columns
+    # Select correct category column
+
+    possible_columns = [
+        "Category",
+        "Sub-Category",
+        "Product",
+        "City"
+    ]
 
 
-    if len(text_columns) == 0:
+    category_column = None
+
+
+    for col in possible_columns:
+
+        if col in data.columns:
+            category_column = col
+            break
+
+
+
+    if category_column is None:
         return False
 
 
-    product_column = text_columns[0]
-
 
     sales = (
-        data.groupby(product_column)[numeric_column]
+        data.groupby(category_column)[numeric_column]
         .sum()
+        .sort_values(
+            ascending=False
+        )
     )
 
 
-    plt.figure(figsize=(6,4))
-
-    sales.plot(kind="bar")
+    plt.figure(figsize=(8,5))
 
 
-    plt.title("Sales By Product")
+    sales.plot(
+        kind="bar"
+    )
 
-    plt.xlabel(product_column)
 
-    plt.ylabel(numeric_column)
+    plt.title(
+        f"Sales By {category_column}"
+    )
+
+
+    plt.xlabel(
+        category_column
+    )
+
+
+    plt.ylabel(
+        numeric_column
+    )
+
+
+    plt.xticks(
+        rotation=45
+    )
 
 
     plt.tight_layout()
@@ -75,67 +112,54 @@ def product_sales_chart(data):
 
 
 
-
 def monthly_sales_chart(data):
 
-    numeric_column = get_numeric_column(data)
-
-    if numeric_column is None:
+    if "Year-Month" not in data.columns:
         return False
 
 
-
-    # If Month column exists
-    if "Month" in data.columns:
-
-        sales = (
-            data.groupby("Month")[numeric_column]
-            .sum()
-        )
-
+    if "Amount" in data.columns:
+        numeric_column = "Amount"
 
     else:
-
-        date_columns = data.select_dtypes(
-            include="datetime"
-        ).columns
-
-
-        if len(date_columns) == 0:
-            return False
-
-
-        date_column = date_columns[0]
-
-
-        data[date_column] = pd.to_datetime(
-            data[date_column]
-        )
-
-
-        sales = (
-            data.groupby(
-                data[date_column].dt.month
-            )[numeric_column]
-            .sum()
-        )
+        numeric_column = get_numeric_column(data)
 
 
 
-    plt.figure(figsize=(6,4))
+    monthly = (
+        data.groupby("Year-Month")[numeric_column]
+        .sum()
+    )
 
 
-    sales.plot(
+
+    plt.figure(figsize=(8,5))
+
+
+    monthly.plot(
         kind="line",
         marker="o"
     )
 
 
-    plt.title("Monthly Sales Trend")
+    plt.title(
+        "Monthly Sales Trend"
+    )
 
-    plt.xlabel("Month")
 
-    plt.ylabel(numeric_column)
+    plt.xlabel(
+        "Month"
+    )
+
+
+    plt.ylabel(
+        numeric_column
+    )
+
+
+    plt.xticks(
+        rotation=45
+    )
 
 
     plt.tight_layout()
