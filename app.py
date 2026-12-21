@@ -45,9 +45,39 @@ st.set_page_config(
 
 st.title("📊 AI Data Analysis Assistant")
 
+# -----------------------
+# SIDEBAR
+# -----------------------
+
+st.sidebar.title("Navigation")
+
+page = st.sidebar.radio(
+    "Go to",
+    [
+        "📂 Upload Dataset",
+        "📊 Dashboard",
+        "🤖 AI Insights",
+        "📄 Download Report"
+    ]
+)
+
 st.write(
     "Upload your CSV file and get AI-powered business insights."
 )
+
+if "data" not in st.session_state:
+    st.session_state.data = None
+
+
+if "report" not in st.session_state:
+    st.session_state.report = None
+
+
+if "ai_response" not in st.session_state:
+    st.session_state.ai_response = None
+
+if "report" not in st.session_state:
+    st.session_state.report = None
 
 
 
@@ -55,14 +85,17 @@ st.write(
 # FILE UPLOAD
 # -----------------------
 
-uploaded_file = st.file_uploader(
+uploaded_file = st.sidebar.file_uploader(
     "Upload CSV File",
     type=["csv"]
 )
 
 
 
-if uploaded_file:
+if uploaded_file or st.session_state.data is not None:
+
+    if st.session_state.data is not None:
+        data = st.session_state.data
 
 
     # -----------------------
@@ -70,6 +103,8 @@ if uploaded_file:
     # -----------------------
 
     data = pd.read_csv(uploaded_file)
+    
+    st.session_state.data = data
 
 
     st.subheader("Dataset Columns")
@@ -96,6 +131,11 @@ if uploaded_file:
     st.subheader("Cleaned Dataset")
 
     st.dataframe(data)
+
+    if page == "📊 Dashboard":
+        st.header("📊 Dashboard")
+
+    # Your metrics + charts code here
 
 
 
@@ -219,15 +259,14 @@ if uploaded_file:
 
 
 
-    if st.button("Generate AI Business Insight"):
-
-
-        with st.spinner(
+    if page == "🤖 AI Insights":
+        st.header("🤖 AI Business Insight")
+        
+        if st.button("Generate AI Business Insight"):
+            with st.spinner(
             "AI is analyzing your data..."
         ):
-
-
-            ai_response = generate_ai_insight(summary)
+                ai_response = generate_ai_insight(summary)
 
 
 
@@ -236,31 +275,54 @@ if uploaded_file:
 
 
         # -----------------------
-        # PDF REPORT
-        # -----------------------
+# PDF REPORT
+# -----------------------
 
-        report = generate_report(
-            total,
-            average,
-            best_product,
-            best_sales,
-            monthly_result,
-            ai_response
-        )
+report = generate_report(
+    total,
+    average,
+    best_product,
+    best_sales,
+    monthly_result,
+    ai_response
+)
 
 
+# Store report path
+st.session_state.report = report
 
-        with open(report, "rb") as file:
+# -----------------------
+# DOWNLOAD REPORT PAGE
+# -----------------------
+
+if page == "📄 Download Report":
+
+    st.header("📄 Download Report")
+
+
+    if st.session_state.report is not None:
+
+        with open(
+            st.session_state.report,
+            "rb"
+        ) as file:
 
 
             st.download_button(
 
-                label="📄 Download PDF Report",
+                label="Download PDF Report",
 
                 data=file,
 
-                file_name=report,
+                file_name="sales_report.pdf",
 
                 mime="application/pdf"
 
             )
+
+
+    else:
+
+        st.info(
+            "Generate AI Insight first to create the PDF report."
+        )

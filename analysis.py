@@ -39,28 +39,47 @@ def average_sales(data):
 # Best selling product
 def best_selling_product(data):
 
-    numeric_column = get_numeric_column(data)
+    if "Amount" in data.columns:
+        sales_column = "Amount"
+    else:
+        sales_column = get_numeric_column(data)
 
-    if numeric_column is None:
-        return {}
 
-    text_columns = data.select_dtypes(
-        include="object"
-    ).columns
+    possible_product_columns = [
+        "Product",
+        "Category",
+        "Sub-Category"
+    ]
 
-    if len(text_columns) == 0:
-        return "No product column found"
 
-    product_column = text_columns[0]
+    product_column = None
 
-    product_sales = data.groupby(product_column)[numeric_column].sum()
 
-    best_product = product_sales.idxmax()
+    for col in possible_product_columns:
 
-    best_sales = product_sales.max()
+        if col in data.columns:
+            product_column = col
+            break
 
-    return best_product, best_sales
 
+    if product_column is None:
+        return "No product column found", 0
+
+
+
+    product_sales = (
+        data.groupby(product_column)[sales_column]
+        .sum()
+        .sort_values(
+            ascending=False
+        )
+    )
+
+
+    return (
+        product_sales.index[0],
+        product_sales.iloc[0]
+    )
 
 # Monthly sales
 def monthly_sales(data):

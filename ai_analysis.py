@@ -14,29 +14,27 @@ client = genai.Client(
 def generate_ai_insight(data_summary):
 
     prompt = f"""
-You are a business analyst.
 
-Analyze this sales data:
+You are a business data analyst.
+
+Analyze the following sales summary.
+
+Important:
+- Monthly sales trends are already available.
+- Do not say monthly analysis is missing.
+- Provide insights only from the given information.
+
+Data:
 
 {data_summary}
 
-Provide the answer in this format:
+Give:
+1. Sales Summary
+2. Top Performing Product/Category
+3. Problems
+4. Recommendations
 
-## Sales Summary
-(2-3 lines)
-
-## Best Product
-(Product name and reason)
-
-## Problems
-(List 3 problems)
-
-## Recommendations
-(List 5 actionable suggestions)
-
-Keep the answer concise and professional.
 """
-
 
     try:
         response = client.models.generate_content(
