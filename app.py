@@ -39,6 +39,10 @@ st.set_page_config(
 
 
 
+# -----------------------
+# TITLE
+# -----------------------
+
 st.title("📊 AI Data Analysis Assistant")
 
 st.write(
@@ -51,7 +55,6 @@ st.write(
 # FILE UPLOAD
 # -----------------------
 
-
 uploaded_file = st.file_uploader(
     "Upload CSV File",
     type=["csv"]
@@ -62,8 +65,15 @@ uploaded_file = st.file_uploader(
 if uploaded_file:
 
 
+    # -----------------------
+    # READ DATA
+    # -----------------------
+
     data = pd.read_csv(uploaded_file)
-    
+
+
+    st.subheader("Dataset Columns")
+
     st.write(data.columns)
 
 
@@ -76,7 +86,6 @@ if uploaded_file:
     # -----------------------
     # DATA CLEANING
     # -----------------------
-
 
     data = fill_missing_values(data)
 
@@ -94,12 +103,24 @@ if uploaded_file:
     # ANALYSIS
     # -----------------------
 
-
     total = total_sales(data)
 
     average = average_sales(data)
 
-    best_product, best_sales = best_selling_product(data)
+    best_result = best_selling_product(data)
+
+
+    if isinstance(best_result, tuple):
+
+        best_product, best_sales = best_result
+
+    else:
+
+        best_product = "Not available"
+
+        best_sales = 0
+
+
 
     monthly_result = monthly_sales(data)
 
@@ -109,8 +130,8 @@ if uploaded_file:
     # METRICS
     # -----------------------
 
-
     col1, col2, col3 = st.columns(3)
+
 
 
     with col1:
@@ -121,12 +142,14 @@ if uploaded_file:
         )
 
 
+
     with col2:
 
         st.metric(
             "Average Sales",
             f"₹{average}"
         )
+
 
 
     with col3:
@@ -142,37 +165,32 @@ if uploaded_file:
     # CHARTS
     # -----------------------
 
+    st.subheader("📈 Sales Charts")
 
-    st.subheader("Sales Charts")
 
 
     if product_sales_chart(data):
+
         st.image(
-        "charts/product_sales.png"
-    )
-
-
-if monthly_sales_chart(data):
-    st.image(
-        "charts/monthly_sales.png"
-    )
+            "charts/product_sales.png"
+        )
 
 
 
-    st.image(
-        "charts/product_sales.png"
-    )
+    if monthly_sales_chart(data):
 
-
-    st.image(
-        "charts/monthly_sales.png"
-    )
+        st.image(
+            "charts/monthly_sales.png"
+        )
 
 
 
     # -----------------------
     # AI INSIGHT
     # -----------------------
+
+    st.subheader("🤖 AI Business Insight")
+
 
 
     summary = f"""
@@ -212,10 +230,6 @@ if monthly_sales_chart(data):
             ai_response = generate_ai_insight(summary)
 
 
-        st.subheader(
-            "🤖 AI Business Insight"
-        )
-
 
         st.write(ai_response)
 
@@ -224,7 +238,6 @@ if monthly_sales_chart(data):
         # -----------------------
         # PDF REPORT
         # -----------------------
-
 
         report = generate_report(
             total,
@@ -236,12 +249,18 @@ if monthly_sales_chart(data):
         )
 
 
-        with open(report,"rb") as file:
+
+        with open(report, "rb") as file:
 
 
             st.download_button(
-                label="Download PDF Report",
+
+                label="📄 Download PDF Report",
+
                 data=file,
+
                 file_name=report,
+
                 mime="application/pdf"
+
             )
