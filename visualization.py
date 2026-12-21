@@ -77,9 +77,8 @@ def product_sales_chart(data):
 
 
     plt.title(
-        f"Sales By {category_column}"
-    )
-
+    f"Sales By {category_column}"
+)
 
     plt.xlabel(
         category_column
