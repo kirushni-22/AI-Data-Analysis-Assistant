@@ -23,7 +23,7 @@ ReportLab
 ## Demo
 
 Live App:
-YOUR_STREAMLIT_URL
+https://ai-data-analysis-assistant-qzdtrnygmvsdwqdq9k8txz.streamlit.app/
 
 ## Architecture
 
